@@ -1,3 +1,26 @@
 @font-face{font-display:swap;font-family:DM;src:url(fonts/dm-sans.woff2);font-weight:100 1000}
 @font-face{font-display:swap;font-family:Mono;src:url(fonts/ibm-plex-mono.woff2)}
 @font-face{font-display:swap;font-family:Pixel;src:url(fonts/pixelify-sans.woff2)}
+
+*{box-sizing:border-box}
+:root{font:16px/1.5 DM,Arial,sans-serif;--ink:#191a28;--paper:#fffdf3;--gold:#ffc46c;--focus:#ccdfff;--blue:#2048ba;--task:calc(57px + env(safe-area-inset-bottom,0px))}
+body{margin:0;color:var(--ink);background:var(--paper)}
+body.dark{--gold:#a6d4ee;--focus:#cde6f6;--blue:#164b89}
+[hidden]{display:none!important}
+button,a,input{cursor:pointer;font:inherit;color:inherit;touch-action:manipulation}
+button{border:0;padding:0;background:none}
+a{text-decoration:none}
+button:hover,a:hover{color:var(--blue)}
+:focus-visible{outline:3px solid #ff6733;outline-offset:2px}
+svg{width:1.25em;height:1.25em;vertical-align:middle;flex:none}
+.pixel{width:25px;height:25px}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font:2.15rem/1.08 Pixel,monospace;letter-spacing:-.04em}
+p{line-height:1.52}
+small{font:.85rem/1.5 Mono;color:#505469}
+.btn,.go,.actions button,.ctrl,.handle button,#start,#tasks button{
+ background:var(--paper);border:1.7px solid var(--ink);border-radius:2px;box-shadow:2px 2px var(--ink);font:.9rem Mono;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:8px 13px;cursor:pointer
+}
+.go{background:var(--gold)}
+.btn:hover,.go:hover,.actions button:hover,#start:hover,#tasks button:hover,.handle button:hover{background:var(--focus);color:var(--ink)}
+.btn:active,.go:active,.actions button:active,.handle button:active,#start:active,#tasks button:active{box-shadow:none;translate:2px 2px}
