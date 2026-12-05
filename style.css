@@ -24,3 +24,42 @@ small{font:.85rem/1.5 Mono;color:#505469}
 .go{background:var(--gold)}
 .btn:hover,.go:hover,.actions button:hover,#start:hover,#tasks button:hover,.handle button:hover{background:var(--focus);color:var(--ink)}
 .btn:active,.go:active,.actions button:active,.handle button:active,#start:active,#tasks button:active{box-shadow:none;translate:2px 2px}
+.cover,.player{display:block;width:100%;position:relative;background:#15191d;overflow:hidden;aspect-ratio:16/9;border-radius:4px;border:2px solid var(--ink)}
+video,.board,.demo-fallback{width:100%;height:100%;display:block;object-fit:contain}
+.cover video{pointer-events:none}
+.hover{position:absolute;bottom:12px;right:14px;opacity:0;padding:7px 12px;background:var(--paper);color:var(--ink);font:.87rem Mono;transition:opacity .18s;border:1px solid}
+.cover:hover .hover,.cover:focus-visible .hover{opacity:1}
+.actions,.statusbar,.pause,.meta,.links,.pdfbar,.links a,.archive header,.archive footer{display:flex;align-items:center;gap:12px}
+.statusbar,.meta,.archive header,.archive footer{justify-content:space-between}
+.actions{white-space:nowrap}
+.actions>*{flex:none}
+.statusbar{border-top:1.5px solid var(--ink);font:.86rem Mono;padding:0 22px 0 16px;min-height:38px}
+.pause{font:.87rem Mono;gap:6px;padding:7px 0}
+.pause svg{width:16px}
+.meta,.links{flex-wrap:wrap;margin-top:18px}
+.links{gap:20px;font-weight:560}
+.links a,.inline{color:var(--blue)}
+.links .go{color:var(--ink)}
+.links a{gap:7px}
+.inline,.links a:hover{text-decoration:underline;text-underline-offset:3px}
+#work{padding:80px max(6vw,20px) var(--task);border-top:2px solid var(--ink)}
+.archive{max-width:1160px;margin:auto}
+.archive h2{font-size:clamp(2rem,5vw,4.4rem);letter-spacing:-.055em}
+.archive header{border-bottom:2px solid;padding-bottom:24px}
+.archive article{display:grid;grid-template-columns:minmax(0,1.3fr) 1fr;gap:5%;align-items:center;padding:60px 0;border-bottom:1px solid #9d9b94}
+.archive article:nth-child(odd){grid-template-columns:1fr minmax(0,1.3fr)}
+.archive article:nth-child(odd) .cover{order:2}
+.archive .cover{box-shadow:5px 5px var(--ink)}
+.archive h3{font-size:clamp(2rem,3.8vw,3.1rem);margin:6px 0 12px}
+.archive p{line-height:1.6}
+.archive .actions{margin-top:20px}
+.archive footer{padding:14px 0 16px;flex-wrap:wrap;gap:14px;font-size:.94rem}
+.archive footer .contact-name{display:flex;align-items:center;gap:14px}
+.contact-name strong{font:1.4rem Pixel;letter-spacing:-.04em}
+.archive footer .btn{font-size:.85rem;padding:6px 10px}
+.archive article:focus,#work:focus{outline:none}
+.archive article:focus h3{color:var(--blue)}
+@media(max-width:960px){
+ .archive footer .contact-name{flex-direction:column;gap:1px;align-items:start}
+}
+.archive footer .links{margin:0}
