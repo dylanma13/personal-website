@@ -33,7 +33,7 @@ function media(p,controls=false){
   </video>`
 }
 const openLink=p=>p.url?out(p.url,'Try '+p.name,'go'):''
-const available = new Set([])
+const available = new Set(["simplefish"])
 function gallery(){
  return `<main id="work"><div class="archive"><header><h1>Dylan Ma</h1><p>Applied Math &amp; Computer Science at Brown</p></header>
  <h2>Selected projects</h2>
