@@ -41,6 +41,6 @@ function gallery(){
   ${available.has(p.id)?`<div class="cover" data-media="${p.id}">${media(p,true)}</div>`:''}
   <div><small>${p.type}</small><h3>${p.name}</h3><p>${p.more}</p><div class="actions"><small>${p.tech}</small>${openLink(p)}</div></div>
  </article>`).join('')}
- </div></main>`
+ <section class="profile"><img class="hill" alt="Blue ink sketch of College Hill" src="hill.png"><h2>About me</h2><p>I’m Dylan, a first-year at Brown studying applied math and computer science. I’m interested in what a model can explain about its decisions, especially when I disagree with its next chess move.</p><p>Off the board, I play competitive golf.</p><div class="links">${contacts()}</div></section></div></main>`
 }
 $('#site').innerHTML=gallery()
