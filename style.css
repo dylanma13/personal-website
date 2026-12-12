@@ -24,6 +24,10 @@ small{font:.85rem/1.5 Mono;color:#505469}
 .go{background:var(--gold)}
 .btn:hover,.go:hover,.actions button:hover,#start:hover,#tasks button:hover,.handle button:hover{background:var(--focus);color:var(--ink)}
 .btn:active,.go:active,.actions button:active,.handle button:active,#start:active,#tasks button:active{box-shadow:none;translate:2px 2px}
+#desktop{height:calc(100svh - var(--task));min-height:420px;position:relative;background:#4788ec;isolation:isolate;overflow:hidden}
+#desktop::before{content:'';position:absolute;inset:0;background:var(--wall,url(green.png)) 39% top/max(100%,145svh) 200% no-repeat;image-rendering:pixelated;z-index:-1}
+.dark #desktop{background-color:#092038}
+.dark #desktop::before{background-position-y:bottom}
 .cover,.player{display:block;width:100%;position:relative;background:#15191d;overflow:hidden;aspect-ratio:16/9;border-radius:4px;border:2px solid var(--ink)}
 video,.board,.demo-fallback{width:100%;height:100%;display:block;object-fit:contain}
 .cover video{pointer-events:none}
