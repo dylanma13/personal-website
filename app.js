@@ -23,24 +23,203 @@ const icons={
 const icon=k=>`<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${icons[k]}</svg>`
 const out=(url,label,cls='')=>`<a class="${cls}" aria-label="${url===linkedin?'LinkedIn':url===resume?'Résumé':label}" href="${url}" target="_blank" rel="noopener">${label}</a>`
 const contacts=()=>`${out(resume,icon('doc')+'Résumé','resume')}${out(linkedin,icon('in')+'<span>LinkedIn</span>','social')}<a class="social" aria-label="Email" href="mailto:${email}">${icon('mail')}<span>Email</span></a>`
+function tick(){let stamp=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hour:'numeric',minute:'2-digit'}).format(new Date());$$('time').forEach(t=>t.textContent=stamp)}
+setInterval(tick,10000)
 function media(p,controls=false){
  if(p.id==='neurofy'){
   const image='<img class="board" src="neurofy.png" alt="Neurofy science fair board on neurodegenerative disease detection and cognitive support" width="2048" height="1536">'
   return controls?`<a class="board-link" href="neurofy.png" target="_blank" rel="noopener" aria-label="View full-size Neurofy research board">${image}<span>View full size</span></a>`:image
  }
- return `<video ${controls?'controls':''} muted playsinline loop preload="metadata" poster="${p.id}.jpg" aria-label="${p.name} demo">
+ return `<video autoplay ${controls?'controls':''} muted playsinline loop preload="metadata" poster="${p.id}.jpg" aria-label="${p.name} demo">
    <source src="${p.id}.mp4" type="video/mp4"><source src="${p.id}.webm" type="video/webm">
   </video>`
 }
 const openLink=p=>p.url?out(p.url,'Try '+p.name,'go'):''
-const available = new Set(["simplefish", "geoai", "nolimit", "othello", "neurofy"])
-function gallery(){
- return `<main id="work"><div class="archive"><header><h1>Dylan Ma</h1><p>Applied Math &amp; Computer Science at Brown</p></header>
- <h2>Selected projects</h2>
- ${projects.map(p=>`<article id="${p.id}" aria-label="${p.name}">
-  ${available.has(p.id)?`<div class="cover" data-media="${p.id}">${media(p,true)}</div>`:''}
-  <div><small>${p.type}</small><h3>${p.name}</h3><p>${p.more}</p><div class="actions"><small>${p.tech}</small>${openLink(p)}</div></div>
- </article>`).join('')}
- <section class="profile"><img class="hill" alt="Blue ink sketch of College Hill" src="hill.png"><h2>About me</h2><p>I’m Dylan, a first-year at Brown studying applied math and computer science. I’m interested in what a model can explain about its decisions, especially when I disagree with its next chess move.</p><p>Off the board, I play competitive golf.</p><div class="links">${contacts()}</div></section></div></main>`
+const about=()=>`<div class="profile"><img class="hill" alt="Blue ink sketch of College Hill" src="hill.png"><h2 >About me</h2><p>I’m Dylan, a first-year at Brown studying applied math and computer science. I’m interested in what a model can explain about its decisions, especially when I disagree with its next chess move.</p><p>Off the board, I play competitive golf.</p><div class="links">${contacts()}</div></div>`
+function projectFolder(){
+ return `<div class="folder"><h1>Dylan Ma</h1><p>Applied Math &amp; Computer Science at Brown</p>
+ <nav class="tiles" aria-label="Project shortcuts">${projects.map((p,i)=>`<a class="tile" href="#${p.id}" style="--tint:${p.color}">${pixel(i)}<span>${p.name}</span></a>`).join('')}</nav></div>
+ <div class="statusbar"><span>5 projects</span><a href="#work">View all ↓</a></div>`
 }
-$('#site').innerHTML=gallery()
+const pixel=i=>`<svg class="pixel" viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true" stroke="#1a2038" stroke-width="1.4">${[
+"<g stroke=\"none\"><path fill=\"#1a2038\" d=\"M3 22v-4h2v-2h2v-2h2v-2H8v1H6v1H3v-1H1V9h1V8h1V7h1V6h1V5h1V2h2v1h2V2h2v1h3v1h2v2h2v3h1v8h1v1h1v4z\"/><path fill=\"#fffbdf\" d=\"M3 12V9h1V8h1V7h1V6h2V4h1v1h2V4h3v1h2v2h1v3h1v7H8v-1h2v-2h1v-4H8v1H6v1zM5 19h15v2H5z\"/><path fill=\"#c29e76\" d=\"M14 6h2v1h1v3h1v7H9v-1h4v-2h1v-4h-1V8h1zM5 20h15v1H5z\"/><path fill=\"#1a2038\" d=\"M7 7h2v2H7zM3 10h1v1H3zM12 4h2v1h-2zM14 5h2v1h-2z\"/></g>",
+"<g stroke=\"none\"><path fill=\"#1a2038\" d=\"M8 1h8v1h2v1h2v2h1v1h1v2h1v8h-1v2h-1v1h-1v2h-2v1h-2v1H8v-1H6v-1H4v-2H3v-1H2v-2H1V8h1V6h1V5h1V3h2V2h2z\"/><path fill=\"#3e9dff\" d=\"M8 3h8v1h2v1h1v2h1v2h1v6h-1v2h-1v2h-2v1h-2v1H9v-1H7v-1H5v-2H4v-2H3V9h1V7h1V5h1V4h2z\"/><path fill=\"#265ac3\" d=\"M18 7h2v2h1v6h-1v2h-1v2h-2v1h-2v1H9v-1H7v-1h7v-2h2v-2h2z\"/><path fill=\"#8ee885\" d=\"M8 3h4v2h-2v2H8v2h3v2h2v2h2v2h-2v2h-2v2H9v-4H7v-3H5v-2H3V9h1V7h1V5h1V4h2zM15 4h3v1h1v2h1v2h-2v2h-3V8h-2V6h2zM18 14h2v2h-2z\"/><path fill=\"#d9ffb6\" d=\"M6 5h3v1H7v2H5V6h1z\"/><path fill=\"#eafaff\" d=\"M9 4h3v1H9zm-4 5h1v1H5z\"/></g>",
+"<g stroke=\"none\"><path fill=\"#1a2038\" d=\"M1 6h2V5h5V2h1V1h13v1h1v17h-1v1h-6v2h-1v1H2v-1H1z\"/><path fill=\"#ff6668\" d=\"M3 7h11v14H3z\"/><path fill=\"#fff2da\" d=\"M4 9h1v10h2v1H4z\"/><path fill=\"#1a2038\" d=\"M7 4h15v16H7z\"/><path fill=\"#fffcf2\" d=\"M9 3h12v15H9z\"/><path fill=\"#d4cce1\" d=\"M20 3h1v15H9v-1h11z\"/><path fill=\"#ed414e\" d=\"M14 6h2v2h2v2h1v1h-1v2h-2v2h-2v-2h-2v-2h-1v-1h1V8h2zM10 4h2v2h-2zm8 11h2v2h-2z\"/></g>",
+"<g stroke=\"none\"><path fill=\"#192139\" d=\"M1 1h22v22H1z\"/><path fill=\"#2bab79\" d=\"M3 3h18v18H3z\"/><path fill=\"#70d495\" d=\"M3 3h9v9H3zm9 9h9v9h-9z\"/><path fill=\"#175961\" d=\"M11 3h1v8h9v1h-9v9h-1v-9H3v-1h8z\"/><g transform=\"translate(4 4)\"><path fill=\"#176651\" d=\"M1 2h5v5H1z\"/><path fill=\"#fff9e9\" d=\"M1 0h4v1h1v4H5v1H1V5H0V1h1z\"/><path fill=\"#c5c7d1\" d=\"M1 1h3v1H2v1H1z\"/></g><g transform=\"translate(13 4)\"><path fill=\"#176651\" d=\"M1 2h5v5H1z\"/><path fill=\"#222239\" d=\"M1 0h4v1h1v4H5v1H1V5H0V1h1z\"/><path fill=\"#4e5970\" d=\"M1 1h3v1H2v1H1z\"/></g><g transform=\"translate(4 13)\"><path fill=\"#176651\" d=\"M1 2h5v5H1z\"/><path fill=\"#222239\" d=\"M1 0h4v1h1v4H5v1H1V5H0V1h1z\"/><path fill=\"#4e5970\" d=\"M1 1h3v1H2v1H1z\"/></g><g transform=\"translate(13 13)\"><path fill=\"#176651\" d=\"M1 2h5v5H1z\"/><path fill=\"#fff9e9\" d=\"M1 0h4v1h1v4H5v1H1V5H0V1h1z\"/><path fill=\"#c5c7d1\" d=\"M1 1h3v1H2v1H1z\"/></g></g>",
+"<g stroke=\"none\"><path fill=\"#1a2038\" d=\"M1 4h1V3h1V2h18v1h1v1h1v16h-1v1h-1v1H3v-1H2v-1H1z\"/><path fill=\"#715ac9\" d=\"M3 4h18v16H3z\"/><path fill=\"#bda4ff\" d=\"M3 4h18v1H3zM3 5h1v14H3z\"/><path fill=\"#4c359b\" d=\"M20 5h1v15H3v-1h17z\"/><path fill=\"#fffdf5\" d=\"M4 11h3V9h1V7h2v3h1v3h1v2h1v-4h1V9h2v2h1v1h3v2h-4v-1h-1v2h-1v2h-3v-2h-1v-2H9v-2H8v2H4z\"/></g>",
+'<path fill="#f3bb49" d="M1 5h8l3 3h10v13H1Z"/><path fill="#ffdf7a" d="M1 10h22l-2 11H1Z"/>',
+'<path fill="white" d="M4 1h11l5 5v17H4Z"/><path d="M7 9h10M7 13h10M7 17h6M15 1v5h5"/>',
+'<path fill="#fafaf2" d="M2 5h20v15H2Z"/><path fill="#a4c5fd" d="M2 5l10 9L22 5Z"/>',
+'<path fill="#82e0a6" d="M1 17h22v5H1z"/><path fill="#ff7560" d="M9 18V2l11 4-11 5Z"/>',
+'<path fill="#d1dbfd" d="M2 2h20v16H2Z M7 21h10v2H7Z"/><path d="M6 6h12v8H6z" fill="#75d7ff"/><path d="M9 8v2m6-2v2m-5 2h4"/>'
+][i]}</svg>`
+// Desktop apps share the same window controls and taskbar.
+const read=(k,fallback)=>{try{return JSON.parse(localStorage.getItem('desk:'+k))??fallback}catch{return fallback}}
+const save=(k,v)=>{try{localStorage.setItem('desk:'+k,JSON.stringify(v))}catch{}}
+const linked='<svg class="pixel" viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true"><path d="M3 2h18v20H3z" fill="#2374bc" stroke="#17192a" stroke-width="1.5"/><path fill="#fff" d="M6 6h3v3H6zm0 5h3v8H6zm5 0h3v1l1-1h3v2h1v6h-3v-5h-2v5h-3z"/></svg>'
+const sun='<svg viewBox="0 0 24 24" class="pixel" fill="#ffbb42" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="5.6"/><path d="M12 0v4m0 16v4M0 12h4m16 0h4M3 3l3 3m12 0 3-3M3 21l3-3m12 0 3 3"/></svg>'
+const apps={
+ projects:{title:'Projects',pic:pixel(5),render:projectFolder},
+ about:{title:'About me',pic:pixel(9),render:about},
+ resume:{title:'Résumé',pic:pixel(6),render:()=>`<div class="pdfbar">${out(resume,'Open PDF','btn')}<a class="go" href="${resume}" download>Download PDF</a></div><a class="paper" href="${resume}" target="_blank" rel="noopener"><img alt="Dylan Ma’s résumé. Open the accessible PDF." src="resume.png"></a>`},
+ email:{title:'Email',pic:pixel(7),render:()=>`<section class="letter"><h2>Get in touch</h2><p>${email}</p><div class="links"><a class="go" href="mailto:${email}">Write email</a><button class="btn" data-action="copy">Copy email</button>${out(linkedin,'LinkedIn')}</div></section>`},
+ linkedin:{title:'LinkedIn',pic:linked,url:linkedin},
+}
+const shortcuts=Object.keys(apps)
+const shortcut=(id,cls='')=>{
+ const a=apps[id],content=a.pic+'<span>'+a.title+'</span>'
+ return a.url?`<a draggable="false" data-id="${id}" class="${cls}" href="${a.url}" target="_blank" rel="noopener">${content}</a>`:`<button data-id="${id}" class="${cls}" data-open="${id}">${content}</button>`
+}
+function gallery(){
+ return `<section tabindex="-1" id="work" aria-label="Project gallery">
+ <div class="archive"><header><h2>Selected projects</h2></header>
+ ${projects.map((p,i)=>`<article id="${p.id}" tabindex="-1" aria-label="${p.name}">
+  <div class="cover" data-media="${p.id}" aria-label="View ${p.name} details">${media(p)}</div>
+  <div><small>${p.type}</small><h3>${p.name}</h3><p>${p.more}</p>
+  <div class="actions">${openLink(p)}</div></div>
+ </article>`).join('')}
+ <footer><div class="contact-name"><strong>Dylan Ma</strong></div><div class="links">${contacts()}</div><button class="btn" data-action="top">Back to desktop</button></footer></div></section>`
+}
+$('#site').innerHTML=`<main><section id="desktop" aria-label="Dylan Ma's desktop">
+ <nav id="icons" aria-label="Desktop shortcuts">${shortcuts.map(id=>shortcut(id,'shortcut')).join('')}</nav>
+ <div id="windows"></div></section>${gallery()}</main>
+ <nav id="startMenu" hidden aria-label="Desktop menu"><strong>Dylan Ma</strong>${shortcuts.map(id=>shortcut(id)).join('')}
+ <hr><button data-action="browse">All projects</button></nav>
+ <div id="bar"><button id="start" aria-label="Start" aria-controls="startMenu" aria-expanded="false" data-action="start">${pixel(9)}<span>Start</span></button>
+ <nav id="tasks" aria-label="Open windows"></nav>
+ <div class="clock"><span>Providence, RI</span><time></time></div>
+ </div>`
+const desktop=$('#desktop'), taskbar=$('#tasks'),menu=$('#startMenu')
+const mobile=matchMedia('(max-width:760px)'), narrow=matchMedia('(max-width:384px)')
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()})
+tick()
+function toggleMenu(on=menu.hidden){menu.hidden=!on;$('#start').setAttribute('aria-expanded',on)}
+function goTop(){if(window.scrollY)window.scrollTo({top:0,behavior:'instant'})}
+const clamp=(v,min,max)=>Math.max(min,Math.min(v,max))
+const wins=new Map()
+let z=1,front='',hiddenGroup=[]
+function focusApp(id){
+ const w=wins.get(id)
+ if(!w||w.hidden)return
+ if(front===id&&w.classList.contains('active'))return
+ front=id;w.style.zIndex=++z
+ for(let [k,item] of wins){
+  item.classList.toggle('active',k===id)
+  item.task.setAttribute('aria-pressed',k===id)
+ }
+ w.task.scrollIntoView({inline:'nearest',block:'nearest'})
+}
+function backApp(){
+ const items=[...wins.values()].filter(w=>!w.hidden).sort((a,b)=>b.style.zIndex-a.style.zIndex)
+ front='';if(items.length)focusApp(items[0].dataset.id)
+}
+function minimize(id){
+ const w=wins.get(id)
+ w.hidden=true;w.classList.remove('active');w.task.setAttribute('aria-pressed','false');w.task.classList.add('resting')
+ if(front===id)backApp()
+}
+function closeApp(id){
+ const w=wins.get(id);w.task.remove();w.remove();wins.delete(id)
+ hiddenGroup=hiddenGroup.filter(k=>k!==id)
+ if(front===id)backApp()
+}
+function maximize(w){
+ const full=w.classList.toggle('full')
+ const b=w.querySelector('[data-window="max"]')
+ b.title=(full?'Restore ':'Maximize ')+apps[w.dataset.id].title
+ b.setAttribute('aria-label',b.title);b.textContent=full?'❐':'□'
+ if(!full)position(w)
+}
+function position(w,coords){
+ if(w.hidden||w.classList.contains('full'))return
+ let width=desktop.clientWidth,height=desktop.clientHeight
+ const [x,y]=coords||w.anchor||[.5,.48]
+ w.anchor=[x,y]
+ w.style.left=Math.round(Math.max(0,width-w.offsetWidth)*x)+'px'
+ const room=Math.max(0,height-w.offsetHeight)
+ let top=Math.round(room*y)
+ if(mobile.matches&&w.dataset.id==='projects'&&!w.moved)top=clamp(Math.max(top,narrow.matches?151:86),0,room)
+ w.style.top=top+'px'
+}
+function openApp(id){
+ if(!apps[id])return
+ goTop();toggleMenu(false)
+ const a=apps[id]
+ let w=wins.get(id)
+ if(!w){
+  w=document.createElement('section')
+  w.className='window '+id;w.dataset.id=id;w.setAttribute('aria-label',a.title+' window')
+  w.innerHTML=`<div class="handle">${a.pic}<strong>${a.title}</strong>
+  <button data-window="min" title="Minimize ${a.title}" aria-label="Minimize ${a.title}">−</button>
+  <button data-window="max" title="Maximize ${a.title}" aria-label="Maximize ${a.title}">□</button>
+  <button data-window="close" title="Close ${a.title}" aria-label="Close ${a.title}">×</button></div>
+  <div class="content">${a.render()}</div><div class="resize" aria-hidden="true"></div>`
+  $('#windows').append(w)
+  const t=document.createElement('button')
+  t.dataset.task=id;t.title=a.title;t.setAttribute('aria-label',a.title)
+  t.innerHTML=a.pic+'<span>'+a.title+'</span>';taskbar.append(t);w.task=t
+  const n=[...wins.values()].filter(win=>!win.hidden).length
+  wins.set(id,w)
+  position(w,mobile.matches?[.5,.42+n%3*.17]:[[.46,.44],[.73,.33],[.26,.65],[.75,.73],[.22,.16]][n%5])
+  const handle=w.querySelector('.handle')
+  handle.ondblclick=e=>{if(!e.target.closest('button'))maximize(w)}
+  w.addEventListener('pointerdown',()=>focusApp(id),true)
+  w.addEventListener('focusin',()=>focusApp(id))
+  new ResizeObserver(()=>{if(!w.moving&&w.isConnected)position(w)}).observe(w)
+ }else{w.hidden=false;w.task.classList.remove('resting');position(w)}
+ focusApp(id)
+}
+function iconKey(){return mobile.matches?'iconsMobile':'iconsDesktop'}
+function layoutIcons(){
+ const placements=read(iconKey(),{}),w=desktop.clientWidth,h=desktop.clientHeight
+ $$('.shortcut').forEach((el,i)=>{
+ const ow=el.offsetWidth,oh=el.offsetHeight,loc=placements[el.dataset.id]
+ const step=Math.min(105,(h-60)/5)
+ let x=i===5?w-ow-21:18,y=i===5?h-oh-23:22+i*step
+ if(mobile.matches){
+  const cols=narrow.matches?3:6
+  x=(i%cols+.5)*w/cols-ow/2;y=12+Math.floor(i/cols)*68
+ }
+ if(loc){x=loc[0]*(w-ow);y=loc[1]*(h-oh)}
+ el.style.left=clamp(x,0,w-ow)+'px';el.style.top=clamp(y,0,h-oh)+'px'
+ })
+}
+new ResizeObserver(()=>{layoutIcons();wins.forEach(w=>position(w))}).observe(desktop)
+
+
+const actions={
+ start:()=>toggleMenu(),browse:()=>{$('#work').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})},
+ top:goTop,
+ copy:async b=>{try{await navigator.clipboard.writeText(email);b.textContent='Copied'}catch{const range=document.createRange();range.selectNodeContents($('.letter p'));getSelection().removeAllRanges();getSelection().addRange(range);b.textContent='Email selected'}}
+}
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#start,#startMenu'))toggleMenu(false)})
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button,a');if(!b)return
+ if(b.closest('#startMenu'))toggleMenu(false)
+ const d=b.dataset
+ if(d.window){
+  const w=b.closest('.window'),id=w.dataset.id
+  if(d.window==='min')minimize(id)
+  if(d.window==='max')maximize(w)
+  if(d.window==='close')closeApp(id)
+ }
+ if(d.task){
+  if(front===d.task&&window.scrollY<30)minimize(d.task)
+  else openApp(d.task)
+ }
+ if(d.open)openApp(d.open)
+ if(d.action)actions[d.action](b)
+})
+let keys=''
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.metaKey||e.ctrlKey||(e.key!=='Escape'&&e.target.closest('input,video,select')))return
+ if(e.key==='Escape'){
+  if(!menu.hidden)toggleMenu(false)
+  else if(front&&scrollY<20)minimize(front)
+ }
+})
+layoutIcons();openApp('projects')
+if(location.hash){
+ const destination=document.getElementById(location.hash.slice(1))
+ if(destination?.matches('#work, .archive article'))destination.scrollIntoView()
+}
