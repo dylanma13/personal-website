@@ -58,6 +58,13 @@ const read=(k,fallback)=>{try{return JSON.parse(localStorage.getItem('desk:'+k))
 const save=(k,v)=>{try{localStorage.setItem('desk:'+k,JSON.stringify(v))}catch{}}
 const linked='<svg class="pixel" viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true"><path d="M3 2h18v20H3z" fill="#2374bc" stroke="#17192a" stroke-width="1.5"/><path fill="#fff" d="M6 6h3v3H6zm0 5h3v8H6zm5 0h3v1l1-1h3v2h1v6h-3v-5h-2v5h-3z"/></svg>'
 const sun='<svg viewBox="0 0 24 24" class="pixel" fill="#ffbb42" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="5.6"/><path d="M12 0v4m0 16v4M0 12h4m16 0h4M3 3l3 3m12 0 3-3M3 21l3-3m12 0 3 3"/></svg>'
+function detail(p){
+ return `<div class="detail">
+  <header><h2>${p.name}</h2><small>${p.type}</small></header>
+  <div class="player" data-media="${p.id}">${media(p,true)}</div>
+  <div class="description"><p>${p.more}</p><div class="meta"><small>${p.tech}</small>${openLink(p)}</div></div>
+ </div>`
+}
 const apps={
  projects:{title:'Projects',pic:pixel(5),render:projectFolder},
  about:{title:'About me',pic:pixel(9),render:about},
@@ -66,6 +73,7 @@ const apps={
  linkedin:{title:'LinkedIn',pic:linked,url:linkedin},
 }
 const shortcuts=Object.keys(apps)
+projects.forEach((p,i)=>apps[p.id]={title:p.name,pic:pixel(i),render:()=>detail(p)})
 const shortcut=(id,cls='')=>{
  const a=apps[id],content=a.pic+'<span>'+a.title+'</span>'
  return a.url?`<a draggable="false" data-id="${id}" class="${cls}" href="${a.url}" target="_blank" rel="noopener">${content}</a>`:`<button data-id="${id}" class="${cls}" data-open="${id}">${content}</button>`
@@ -74,9 +82,9 @@ function gallery(){
  return `<section tabindex="-1" id="work" aria-label="Project gallery">
  <div class="archive"><header><h2>Selected projects</h2></header>
  ${projects.map((p,i)=>`<article id="${p.id}" tabindex="-1" aria-label="${p.name}">
-  <div class="cover" data-media="${p.id}" aria-label="View ${p.name} details">${media(p)}</div>
+  <button class="cover" data-detail="${i}" data-media="${p.id}" aria-label="View ${p.name} details">${media(p)}<span class="hover">View project</span></button>
   <div><small>${p.type}</small><h3>${p.name}</h3><p>${p.more}</p>
-  <div class="actions">${openLink(p)}</div></div>
+  <div class="actions"><button class="btn" data-detail="${i}">${i===4?'Research board':'Details'}</button>${openLink(p)}</div></div>
  </article>`).join('')}
  <footer><div class="contact-name"><strong>Dylan Ma</strong></div><div class="links">${contacts()}</div><button class="btn" data-action="top">Back to desktop</button></footer></div></section>`
 }
@@ -208,6 +216,14 @@ document.addEventListener('click',e=>{
   else openApp(d.task)
  }
  if(d.open)openApp(d.open)
+ if(d.detail!==undefined){
+  const id=projects[+d.detail].id
+  openApp(id)
+  const panel=wins.get(id).querySelector('.content')
+  panel.scrollTop=0
+  panel.tabIndex=-1
+  panel.focus({preventScroll:true})
+ }
  if(d.action)actions[d.action](b)
 })
 let keys=''
