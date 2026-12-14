@@ -92,7 +92,7 @@ $('#site').innerHTML=`<main><section id="desktop" aria-label="Dylan Ma's desktop
  <nav id="icons" aria-label="Desktop shortcuts">${shortcuts.map(id=>shortcut(id,'shortcut')).join('')}</nav>
  <div id="windows"></div></section>${gallery()}</main>
  <nav id="startMenu" hidden aria-label="Desktop menu"><strong>Dylan Ma</strong>${shortcuts.map(id=>shortcut(id)).join('')}
- <hr><button data-action="browse">All projects</button></nav>
+ <hr><button data-action="browse">All projects</button><button data-action="reset">Reset icon positions</button></nav>
  <div id="bar"><button id="start" aria-label="Start" aria-controls="startMenu" aria-expanded="false" data-action="start">${pixel(9)}<span>Start</span></button>
  <nav id="tasks" aria-label="Open windows"></nav>
  <div class="clock"><span>Providence, RI</span><time></time></div>
@@ -171,11 +171,51 @@ function openApp(id){
   position(w,mobile.matches?[.5,.42+n%3*.17]:[[.46,.44],[.73,.33],[.26,.65],[.75,.73],[.22,.16]][n%5])
   const handle=w.querySelector('.handle')
   handle.ondblclick=e=>{if(!e.target.closest('button'))maximize(w)}
+  moveable(handle,w,'window');moveable(w.querySelector('.resize'),w,'resize')
   w.addEventListener('pointerdown',()=>focusApp(id),true)
   w.addEventListener('focusin',()=>focusApp(id))
   new ResizeObserver(()=>{if(!w.moving&&w.isConnected)position(w)}).observe(w)
  }else{w.hidden=false;w.task.classList.remove('resting');position(w)}
  focusApp(id)
+}
+function moveable(handle,el,kind){
+ handle.addEventListener('pointerdown',e=>{
+  if(e.button!==0||!e.isPrimary||kind!=='icon'&&(e.target.closest('button')||el.classList.contains('full')))return
+  let drag=false
+  const x=e.clientX,y=e.clientY,baseX=el.offsetLeft,baseY=el.offsetTop,bw=el.offsetWidth,bh=el.offsetHeight
+  const move=ev=>{
+   if(ev.pointerId!==e.pointerId)return
+   let dx=ev.clientX-x,dy=ev.clientY-y
+   if(!drag&&Math.hypot(dx,dy)<6)return
+   if(!drag){drag=true;el.moving=true;handle.setPointerCapture(e.pointerId);el.classList.add('dragging')}
+   if(kind==='resize'){
+    el.style.width=clamp(bw+dx,330,desktop.clientWidth-baseX)+'px'
+    el.style.height=clamp(bh+dy,180,desktop.clientHeight-baseY)+'px'
+   }else{
+    el.style.left=clamp(baseX+dx,0,desktop.clientWidth-bw)+'px'
+    el.style.top=clamp(baseY+dy,0,desktop.clientHeight-bh)+'px'
+   }
+  }
+  const finish=ev=>{
+   if(ev.pointerId!==e.pointerId)return
+   document.removeEventListener('pointermove',move)
+   document.removeEventListener('pointerup',finish)
+   document.removeEventListener('pointercancel',finish)
+   if(!drag)return
+   el.moving=false;el.classList.remove('dragging')
+   const at=[el.offsetLeft/Math.max(1,desktop.clientWidth-el.offsetWidth),el.offsetTop/Math.max(1,desktop.clientHeight-el.offsetHeight)]
+   if(kind==='icon'){
+    const positions=read(iconKey(),{})
+    positions[el.dataset.id]=at;save(iconKey(),positions)
+    const suppress=event=>{event.preventDefault();event.stopImmediatePropagation()}
+    el.addEventListener('click',suppress,{capture:true,once:true})
+    setTimeout(()=>el.removeEventListener('click',suppress,true),180)
+   }else{el.anchor=at;el.moved=true}
+  }
+  document.addEventListener('pointermove',move)
+  document.addEventListener('pointerup',finish)
+  document.addEventListener('pointercancel',finish)
+ })
 }
 function iconKey(){return mobile.matches?'iconsMobile':'iconsDesktop'}
 function layoutIcons(){
@@ -192,12 +232,14 @@ function layoutIcons(){
  el.style.left=clamp(x,0,w-ow)+'px';el.style.top=clamp(y,0,h-oh)+'px'
  })
 }
+$$('.shortcut').forEach(el=>moveable(el,el,'icon'))
 new ResizeObserver(()=>{layoutIcons();wins.forEach(w=>position(w))}).observe(desktop)
 
 
 const actions={
  start:()=>toggleMenu(),browse:()=>{$('#work').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})},
  top:goTop,
+ reset:()=>{save(iconKey(),{});layoutIcons();goTop()},
  copy:async b=>{try{await navigator.clipboard.writeText(email);b.textContent='Copied'}catch{const range=document.createRange();range.selectNodeContents($('.letter p'));getSelection().removeAllRanges();getSelection().addRange(range);b.textContent='Email selected'}}
 }
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#start,#startMenu'))toggleMenu(false)})
