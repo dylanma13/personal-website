@@ -92,11 +92,11 @@ $('#site').innerHTML=`<main><section id="desktop" aria-label="Dylan Ma's desktop
  <nav id="icons" aria-label="Desktop shortcuts">${shortcuts.map(id=>shortcut(id,'shortcut')).join('')}</nav>
  <div id="windows"></div></section>${gallery()}</main>
  <nav id="startMenu" hidden aria-label="Desktop menu"><strong>Dylan Ma</strong>${shortcuts.map(id=>shortcut(id)).join('')}
- <hr><button data-action="browse">All projects</button><button data-action="reset">Reset icon positions</button></nav>
+ <hr><button data-action="browse">All projects</button><button data-action="arrange">Arrange windows</button><button data-action="reset">Reset icon positions</button></nav>
  <div id="bar"><button id="start" aria-label="Start" aria-controls="startMenu" aria-expanded="false" data-action="start">${pixel(9)}<span>Start</span></button>
  <nav id="tasks" aria-label="Open windows"></nav>
  <div class="clock"><span>Providence, RI</span><time></time></div>
- </div>`
+ <button class="peek" data-action="peek" title="Show desktop" aria-label="Show desktop"></button></div>`
 const desktop=$('#desktop'), taskbar=$('#tasks'),menu=$('#startMenu')
 const mobile=matchMedia('(max-width:760px)'), narrow=matchMedia('(max-width:384px)')
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()})
@@ -149,6 +149,16 @@ function position(w,coords){
  if(mobile.matches&&w.dataset.id==='projects'&&!w.moved)top=clamp(Math.max(top,narrow.matches?151:86),0,room)
  w.style.top=top+'px'
 }
+function arrange(){
+ let items=[...wins.values()].filter(w=>!w.hidden)
+ items.forEach((w,i)=>{
+ if(w.classList.contains('full'))maximize(w)
+ w.moved=false;w.style.width=w.style.height=''
+ if(!mobile.matches&&items.length===2){
+ w.style.width='48.5%';position(w,[i ? .975 : .025,.35])
+ }else position(w,items.length===1?[.5,.48]:[.15+.7*(i%4)/3,.12+.7*(i%4)/3])
+ })
+}
 function openApp(id){
  if(!apps[id])return
  goTop();toggleMenu(false)
@@ -177,6 +187,12 @@ function openApp(id){
   new ResizeObserver(()=>{if(!w.moving&&w.isConnected)position(w)}).observe(w)
  }else{w.hidden=false;w.task.classList.remove('resting');position(w)}
  focusApp(id)
+}
+function peek(){
+ const visible=[...wins].filter(([,w])=>!w.hidden).map(([id])=>id).sort((a,b)=>wins.get(a).style.zIndex-wins.get(b).style.zIndex)
+ if(window.scrollY>30){goTop();return}
+ if(visible.length){hiddenGroup=visible;visible.forEach(minimize)}
+ else{hiddenGroup.forEach(id=>{if(wins.has(id))openApp(id)});hiddenGroup=[]}
 }
 function moveable(handle,el,kind){
  handle.addEventListener('pointerdown',e=>{
@@ -240,6 +256,7 @@ const actions={
  start:()=>toggleMenu(),browse:()=>{$('#work').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})},
  top:goTop,
  reset:()=>{save(iconKey(),{});layoutIcons();goTop()},
+ arrange:()=>{goTop();arrange()},peek,
  copy:async b=>{try{await navigator.clipboard.writeText(email);b.textContent='Copied'}catch{const range=document.createRange();range.selectNodeContents($('.letter p'));getSelection().removeAllRanges();getSelection().addRange(range);b.textContent='Email selected'}}
 }
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#start,#startMenu'))toggleMenu(false)})
