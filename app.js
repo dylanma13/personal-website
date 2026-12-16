@@ -275,6 +275,17 @@ document.addEventListener('click',e=>{
   else openApp(d.task)
  }
  if(d.open)openApp(d.open)
+ if(b.matches('.folder .tile,.statusbar a')&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey){
+  e.preventDefault()
+  const target=$(b.hash)
+  target.focus({preventScroll:true})
+  const offset=target.getBoundingClientRect().top+window.scrollY
+  const space=window.innerHeight-$('#bar').offsetHeight
+  let margin=target.id==='work'?0:Math.max(0,(space-target.offsetHeight)/2)
+  // Fit the contact row alongside the final project when both fit on screen.
+  if(target.nextElementSibling?.matches('footer'))margin=Math.max(0,Math.min(margin,space-target.offsetHeight-target.nextElementSibling.offsetHeight))
+  window.scrollTo({top:offset-margin,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+ }
  if(d.detail!==undefined){
   const id=projects[+d.detail].id
   openApp(id)
@@ -291,6 +302,10 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Escape'){
   if(!menu.hidden)toggleMenu(false)
   else if(front&&scrollY<20)minimize(front)
+ }
+ if(e.target.matches('.tile')&&['ArrowRight','ArrowLeft'].includes(e.key)){
+  const tiles=$$('.tile'),index=tiles.indexOf(e.target)
+  e.preventDefault();tiles[(index+(e.key==='ArrowRight'?1:-1)+tiles.length)%tiles.length].focus()
  }
 })
 layoutIcons();openApp('projects')
