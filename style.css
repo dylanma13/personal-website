@@ -132,3 +132,40 @@ video,.board,.demo-fallback{width:100%;height:100%;display:block;object-fit:cont
  .archive footer .contact-name{flex-direction:column;gap:1px;align-items:start}
 }
 .archive footer .links{margin:0}
+@container (max-width:620px){
+ .tiles{grid-template-columns:repeat(6,minmax(0,1fr));gap:14px 10px;max-width:440px;margin-inline:auto}
+ .tile{grid-column:span 2;font-size:clamp(.78rem,3.1cqw,1rem)}
+ .tile:nth-child(4){grid-column:2/span 2}
+ .actions{gap:9px;flex-wrap:wrap}.actions button,.actions .go{padding:7px 9px;font-size:.86rem}
+ .statusbar{padding-left:10px}.statusbar,.pause{font-size:.78rem}
+ .links{gap:13px}.links a{font-size:.94rem}
+}
+@container (max-width:430px){
+ .hill{float:none;margin:0 auto 12px;display:block;width:60%}.letter p{font-size:1rem}
+}
+@media(max-width:1000px){
+ .archive article,.archive article:nth-child(odd){display:flex;align-items:stretch;flex-direction:column;gap:28px;padding:42px 0}.archive article:nth-child(odd) .cover{order:0}.archive{max-width:680px}#work{padding-top:48px}
+ .shortcut{width:85px;font-size:.98rem}.window.projects{width:70vw}
+}
+@media(max-width:760px){
+ #desktop{min-height:680px}#desktop::before{background-position-x:89%}
+ .window,.window.projects{width:min(94vw,620px);max-height:calc(100% - 170px)}
+ .window.projects{max-height:calc(100% - 154px)}
+ .window.full{max-height:100%}
+ .shortcut{width:min(16.4vw,84px);height:62px;gap:1px;font-size:clamp(.72rem,2.94vw,1rem)}
+ .shortcut svg{width:34px;height:34px}.shortcut span{padding:2px}
+ .handle{height:38px}.handle button{height:25px;width:25px}
+ #bar{gap:8px;padding-left:8px}.clock{font-size:.74rem}.clock time{font-size:.86rem}
+ #tasks{gap:5px;padding-left:5px}#tasks button{flex:none;width:38px;min-width:0;justify-content:center;padding:0}
+ #tasks button span{display:none}#start{padding:5px 7px}#start span{display:none}.peek{width:11px}.sky{min-width:24px}
+ .archive header{align-items:start;flex-direction:column;gap:5px;padding-bottom:12px}
+ .archive footer{display:grid;grid-template-columns:1fr auto;gap:10px 4px;padding:13px 0 16px;font-size:.85rem}.archive footer .links{grid-row:2;grid-column:1/-1;gap:14px}.archive footer .btn{font-size:.78rem;padding:6px 8px}.archive .actions{flex-wrap:wrap}
+}
+@media(max-width:384px){
+ .shortcut{width:29%;font-size:.88rem}
+ .window.projects{max-height:calc(100% - 219px)}
+}
+@media(min-width:761px) and (max-height:665px){.shortcut{height:68px;font-size:.98rem}.shortcut svg{height:36px;width:36px}.window.projects{width:min(65vw,800px)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+@media(max-width:365px){.archive footer .contact-name span{font-size:.76rem}.archive footer .btn{font-size:.72rem}.tile{font-size:.7rem}}
