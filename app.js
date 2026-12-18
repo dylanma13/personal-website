@@ -23,6 +23,9 @@ const icons={
 const icon=k=>`<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${icons[k]}</svg>`
 const out=(url,label,cls='')=>`<a class="${cls}" aria-label="${url===linkedin?'LinkedIn':url===resume?'Résumé':label}" href="${url}" target="_blank" rel="noopener">${label}</a>`
 const contacts=()=>`${out(resume,icon('doc')+'Résumé','resume')}${out(linkedin,icon('in')+'<span>LinkedIn</span>','social')}<a class="social" aria-label="Email" href="mailto:${email}">${icon('mail')}<span>Email</span></a>`
+let paused=matchMedia('(prefers-reduced-motion: reduce)').matches
+const toolbar=()=>`<button data-action="pause" class="pause">${pauseText()}</button>`
+const pauseText=()=>icon(paused?'play':'pause')+(paused?'Play demos':'Pause demos')
 function tick(){updateDesktop();let stamp=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hour:'numeric',minute:'2-digit'}).format(new Date());$$('time').forEach(t=>t.textContent=stamp)}
 setInterval(tick,10000)
 function media(p,controls=false){
@@ -30,7 +33,7 @@ function media(p,controls=false){
   const image='<img class="board" src="neurofy.png" alt="Neurofy science fair board on neurodegenerative disease detection and cognitive support" width="2048" height="1536">'
   return controls?`<a class="board-link" href="neurofy.png" target="_blank" rel="noopener" aria-label="View full-size Neurofy research board">${image}<span>View full size</span></a>`:image
  }
- return `<video autoplay ${controls?'controls':''} muted playsinline loop preload="metadata" poster="${p.id}.jpg" aria-label="${p.name} demo">
+ return `<video ${controls?'controls':''} muted playsinline loop preload="metadata" poster="${p.id}.jpg" aria-label="${p.name} demo">
    <source src="${p.id}.mp4" type="video/mp4"><source src="${p.id}.webm" type="video/webm">
   </video>`
 }
@@ -80,7 +83,7 @@ const shortcut=(id,cls='')=>{
 }
 function gallery(){
  return `<section tabindex="-1" id="work" aria-label="Project gallery">
- <div class="archive"><header><h2>Selected projects</h2></header>
+ <div class="archive"><header><h2>Selected projects</h2>${toolbar()}</header>
  ${projects.map((p,i)=>`<article id="${p.id}" tabindex="-1" aria-label="${p.name}">
   <button class="cover" data-detail="${i}" data-media="${p.id}" aria-label="View ${p.name} details">${media(p)}<span class="hover">View project</span></button>
   <div><small>${p.type}</small><h3>${p.name}</h3><p>${p.more}</p>
@@ -146,11 +149,13 @@ function minimize(id){
  const w=wins.get(id)
  w.hidden=true;w.classList.remove('active');w.task.setAttribute('aria-pressed','false');w.task.classList.add('resting')
  if(front===id)backApp()
+ syncMedia()
 }
 function closeApp(id){
  const w=wins.get(id);w.task.remove();w.remove();wins.delete(id)
  hiddenGroup=hiddenGroup.filter(k=>k!==id)
  if(front===id)backApp()
+ syncMedia()
 }
 function maximize(w){
  const full=w.classList.toggle('full')
@@ -207,7 +212,7 @@ function openApp(id){
   w.addEventListener('focusin',()=>focusApp(id))
   new ResizeObserver(()=>{if(!w.moving&&w.isConnected)position(w)}).observe(w)
  }else{w.hidden=false;w.task.classList.remove('resting');position(w)}
- focusApp(id)
+ focusApp(id);syncMedia()
 }
 function peek(){
  const visible=[...wins].filter(([,w])=>!w.hidden).map(([id])=>id).sort((a,b)=>wins.get(a).style.zIndex-wins.get(b).style.zIndex)
@@ -273,11 +278,68 @@ $$('.shortcut').forEach(el=>moveable(el,el,'icon'))
 new ResizeObserver(()=>{layoutIcons();wins.forEach(w=>position(w))}).observe(desktop)
 
 
+// Keep gallery and detail playback independent. Never treat a visibility pause as a visitor action.
+const players=new Map()
+const observer=new IntersectionObserver(entries=>{
+ for(const {target:host,isIntersecting} of entries){
+  const v=host.querySelector("video"),state=players.get(v)
+  if(!state)continue
+  state.visible=isIntersecting
+  syncPlayer(v,state)
+ }
+})
+function syncPlayer(v,state){
+ const active=state.visible&&!document.hidden&&(!paused||state.manual)&&!state.stopped
+ if(!active){
+  if(!v.paused){state.ignorePause=true;v.pause()}
+  clearTimeout(state.timer)
+  return
+ }
+ if(!v.paused||state.pending)return
+ state.pending=true
+ v.play().catch(()=>{}).finally(()=>{state.pending=false})
+}
+function syncMedia(){
+ for(const [v,state] of players){
+  if(v.isConnected)continue
+  observer.unobserve(state.host)
+  clearTimeout(state.timer)
+  v.pause()
+  players.delete(v)
+ }
+ $$('video').forEach(v=>{
+  let state=players.get(v)
+  if(!state){
+   const host=v.parentElement
+   state={host,visible:false}
+   players.set(v,state)
+   v.muted=true
+   v.addEventListener('playing',()=>{clearTimeout(state.timer)})
+   v.addEventListener('play',()=>{
+    if(!state.pending){state.manual=true;state.stopped=false}
+   })
+   v.addEventListener('pause',()=>{
+    if(state.ignorePause){state.ignorePause=false;return}
+    if(v.controls)state.stopped=true
+   })
+   observer.observe(host)
+  }
+  syncPlayer(v,state)
+ })
+}
+document.addEventListener('visibilitychange',syncMedia)
+function toggleDemos(){
+ paused=!paused
+ for(const state of players.values()){state.manual=false;state.stopped=false}
+ $$('.pause').forEach(b=>b.innerHTML=pauseText())
+ syncMedia()
+}
 const actions={
  start:()=>toggleMenu(),browse:()=>{$('#work').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})},
  top:goTop,light:()=>{nightOverride=!dark;updateDesktop()},
  reset:()=>{save(iconKey(),{});layoutIcons();goTop()},
  arrange:()=>{goTop();arrange()},peek,
+ pause:toggleDemos,
  copy:async b=>{try{await navigator.clipboard.writeText(email);b.textContent='Copied'}catch{const range=document.createRange();range.selectNodeContents($('.letter p'));getSelection().removeAllRanges();getSelection().addRange(range);b.textContent='Email selected'}}
 }
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#start,#startMenu'))toggleMenu(false)})
