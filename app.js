@@ -23,7 +23,7 @@ const icons={
 const icon=k=>`<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${icons[k]}</svg>`
 const out=(url,label,cls='')=>`<a class="${cls}" aria-label="${url===linkedin?'LinkedIn':url===resume?'Résumé':label}" href="${url}" target="_blank" rel="noopener">${label}</a>`
 const contacts=()=>`${out(resume,icon('doc')+'Résumé','resume')}${out(linkedin,icon('in')+'<span>LinkedIn</span>','social')}<a class="social" aria-label="Email" href="mailto:${email}">${icon('mail')}<span>Email</span></a>`
-function tick(){let stamp=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hour:'numeric',minute:'2-digit'}).format(new Date());$$('time').forEach(t=>t.textContent=stamp)}
+function tick(){updateDesktop();let stamp=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hour:'numeric',minute:'2-digit'}).format(new Date());$$('time').forEach(t=>t.textContent=stamp)}
 setInterval(tick,10000)
 function media(p,controls=false){
  if(p.id==='neurofy'){
@@ -95,10 +95,31 @@ $('#site').innerHTML=`<main><section id="desktop" aria-label="Dylan Ma's desktop
  <hr><button data-action="browse">All projects</button><button data-action="arrange">Arrange windows</button><button data-action="reset">Reset icon positions</button></nav>
  <div id="bar"><button id="start" aria-label="Start" aria-controls="startMenu" aria-expanded="false" data-action="start">${pixel(9)}<span>Start</span></button>
  <nav id="tasks" aria-label="Open windows"></nav>
+ <button class="sky" data-action="light" aria-label="Night wallpaper"></button>
  <div class="clock"><span>Providence, RI</span><time></time></div>
  <button class="peek" data-action="peek" title="Show desktop" aria-label="Show desktop"></button></div>`
 const desktop=$('#desktop'), taskbar=$('#tasks'),menu=$('#startMenu')
 const mobile=matchMedia('(max-width:760px)'), narrow=matchMedia('(max-width:384px)')
+const localParts=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',month:'numeric',hour:'numeric',hourCycle:'h23'})
+function providence(now){
+ const parts=Object.fromEntries(localParts.formatToParts(now).map(({type,value})=>[type,Number(value)]))
+ const month=parts.month
+ return {scene:month<=2||month===12?'snow':month<=8?'green':'gates',night:parts.hour>=19||parts.hour<7}
+}
+let scene,dark,nightOverride
+function updateDesktop(now=new Date()){
+ const here=providence(now)
+ const next=here.scene
+ if(nightOverride===here.night)nightOverride=undefined
+ const night=nightOverride??here.night
+ if(next===scene&&night===dark)return
+ scene=next;dark=night
+ document.body.classList.toggle('dark',dark)
+ const b=$('.sky');b.innerHTML=dark?icon('moon'):sun;b.title='Switch to '+(dark?'day':'night')
+ b.setAttribute('aria-pressed',dark)
+ document.documentElement.style.setProperty('--wall','url('+scene+'.png)')
+ document.body.dataset.scene=scene
+}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()})
 tick()
 function toggleMenu(on=menu.hidden){menu.hidden=!on;$('#start').setAttribute('aria-expanded',on)}
@@ -254,7 +275,7 @@ new ResizeObserver(()=>{layoutIcons();wins.forEach(w=>position(w))}).observe(des
 
 const actions={
  start:()=>toggleMenu(),browse:()=>{$('#work').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})},
- top:goTop,
+ top:goTop,light:()=>{nightOverride=!dark;updateDesktop()},
  reset:()=>{save(iconKey(),{});layoutIcons();goTop()},
  arrange:()=>{goTop();arrange()},peek,
  copy:async b=>{try{await navigator.clipboard.writeText(email);b.textContent='Copied'}catch{const range=document.createRange();range.selectNodeContents($('.letter p'));getSelection().removeAllRanges();getSelection().addRange(range);b.textContent='Email selected'}}
