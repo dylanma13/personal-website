@@ -290,6 +290,13 @@ const observer=new IntersectionObserver(entries=>{
 })
 function syncPlayer(v,state){
  const active=state.visible&&!document.hidden&&(!paused||state.manual)&&!state.stopped
+ if(state.animation){
+  state.animation.hidden=!active
+  v.hidden=true
+  state.poster.hidden=active
+  if(state.control)state.control.textContent=active?'Pause demo':'Play demo'
+  return
+ }
  if(!active){
   if(!v.paused){state.ignorePause=true;v.pause()}
   clearTimeout(state.timer)
@@ -297,7 +304,38 @@ function syncPlayer(v,state){
  }
  if(!v.paused||state.pending)return
  state.pending=true
- v.play().catch(()=>{}).finally(()=>{state.pending=false})
+ state.timer=setTimeout(()=>{if(v.isConnected&&v.currentTime===0)useAnimation(v,state)},7000)
+ v.play().catch(error=>{
+  if(error.name!=='AbortError'||(state.visible&&!document.hidden&&!paused&&!state.ignorePause&&!state.stopped))useAnimation(v,state)
+ }).finally(()=>{state.pending=false})
+}
+function useAnimation(v,state){
+ if(!v.isConnected||state.animation)return
+ clearTimeout(state.timer)
+ const img=new Image()
+ img.className='demo-fallback'
+ img.alt=v.getAttribute('aria-label')
+ state.animation=img
+ const still=new Image()
+ still.src=v.poster
+ still.alt=img.alt
+ still.className='demo-fallback'
+ state.poster=still
+ state.host.append(img,still)
+ if(v.controls){
+  const button=document.createElement('button')
+  button.className='btn animation-control'
+  button.onclick=()=>{
+   state.stopped=!img.hidden
+   state.manual=!state.stopped
+   syncPlayer(v,state)
+  }
+  state.control=button
+  state.host.append(button)
+ }
+ img.src=state.host.dataset.media+'.webp'
+ v.pause()
+ syncPlayer(v,state)
 }
 function syncMedia(){
  for(const [v,state] of players){
@@ -314,14 +352,16 @@ function syncMedia(){
    state={host,visible:false}
    players.set(v,state)
    v.muted=true
-   v.addEventListener('playing',()=>{clearTimeout(state.timer)})
+   v.addEventListener('playing',()=>{clearTimeout(state.timer);if(state.animation)v.pause()})
    v.addEventListener('play',()=>{
     if(!state.pending){state.manual=true;state.stopped=false}
    })
    v.addEventListener('pause',()=>{
     if(state.ignorePause){state.ignorePause=false;return}
-    if(v.controls)state.stopped=true
+    if(v.controls&&!state.animation)state.stopped=true
    })
+   v.addEventListener('error',()=>useAnimation(v,state))
+   if(v.error)useAnimation(v,state)
    observer.observe(host)
   }
   syncPlayer(v,state)
