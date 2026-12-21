@@ -169,4 +169,33 @@ video,.board,.demo-fallback{width:100%;height:100%;display:block;object-fit:cont
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
 @media(max-width:365px){.archive footer .contact-name span{font-size:.76rem}.archive footer .btn{font-size:.72rem}.tile{font-size:.7rem}}
+/* Match the native aspect ratio of the JavaFX stage and the research poster. */
+[data-media=othello]{aspect-ratio:5/3}
+[data-media=neurofy]{aspect-ratio:4/3;background:#fff}
+.player[data-media=neurofy]{aspect-ratio:auto}
+.board-link{display:block;cursor:zoom-in}
+.board-link img{height:auto}
+.board-link span{display:block;text-align:center;padding:6px;border-top:1.5px solid var(--ink);background:var(--paper);color:var(--ink);font:.84rem Mono}
+.board-link:hover span,.board-link:focus-visible span{background:var(--gold)}
+.board-link:focus-visible{outline-offset:-3px}
+.meta small{text-wrap:balance}
 .player .animation-control{position:absolute;bottom:10px;left:10px;font-size:.8rem;padding:5px 8px}
+.window:not(.golf,.bank-window):has(.detail){max-height:calc(100% - 18px)}
+.window:not(.bank-window) .content:has(.detail){overscroll-behavior:contain;overflow-anchor:none}
+.content:focus:not(:focus-visible){outline:none}
+.content:focus-visible{outline-offset:-3px}
+.window.neurofy{width:min(1060px,94vw)}
+.window.neurofy .detail{max-width:1400px}
+@container (min-width:780px){
+ .neurofy .detail{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:0 3.2cqw;padding:3cqw;align-items:center}
+ .neurofy .player{grid-column:1;grid-row:1/3;margin:0}
+ .neurofy .detail header{grid-column:2;align-self:end}
+ .neurofy .description{grid-column:2;align-self:start}
+ .neurofy .meta{padding-top:14px;border-top:1px solid #a9a797}
+}
+@media(max-width:760px){
+ .window.neurofy{width:min(94vw,620px)}
+ .window:not(.golf,.bank-window):has(.detail){max-height:calc(100svh - var(--task) - 20px)}
+ .detail p{font-size:1rem}
+ .board-link span{font-size:.8rem}
+}
