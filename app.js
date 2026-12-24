@@ -38,7 +38,7 @@ function media(p,controls=false){
   </video>`
 }
 const openLink=p=>p.url?out(p.url,'Try '+p.name,'go'):''
-const about=()=>`<div class="profile"><img class="hill" alt="Blue ink sketch of College Hill" src="hill.png"><h2 >About me</h2><p>I’m Dylan, a first-year at Brown studying applied math and computer science. I’m interested in what a model can explain about its decisions, especially when I disagree with its next chess move.</p><p>Off the board, I play competitive golf.</p><div class="links">${contacts()}</div></div>`
+const about=()=>`<div class="profile"><img class="hill" alt="Blue ink sketch of College Hill" src="hill.png"><h2 >About me</h2><p>I’m Dylan, a first-year at Brown studying applied math and computer science. I’m interested in what a model can explain about its decisions, especially when I disagree with its next chess move.</p><p>Off the board, I play <button class="inline" data-open="golf">competitive golf ${icon('flag')}</button>.</p><div class="links">${contacts()}</div></div>`
 function projectFolder(){
  return `<div class="folder"><h1>Dylan Ma</h1><p>Applied Math &amp; Computer Science at Brown</p>
  <nav class="tiles" aria-label="Project shortcuts">${projects.map((p,i)=>`<a class="tile" href="#${p.id}" style="--tint:${p.color}">${pixel(i)}<span>${p.name}</span></a>`).join('')}</nav></div>
@@ -74,6 +74,7 @@ const apps={
  resume:{title:'Résumé',pic:pixel(6),render:()=>`<div class="pdfbar">${out(resume,'Open PDF','btn')}<a class="go" href="${resume}" download>Download PDF</a></div><a class="paper" href="${resume}" target="_blank" rel="noopener"><img alt="Dylan Ma’s résumé. Open the accessible PDF." src="resume.png"></a>`},
  email:{title:'Email',pic:pixel(7),render:()=>`<section class="letter"><h2>Get in touch</h2><p>${email}</p><div class="links"><a class="go" href="mailto:${email}">Write email</a><button class="btn" data-action="copy">Copy email</button>${out(linkedin,'LinkedIn')}</div></section>`},
  linkedin:{title:'LinkedIn',pic:linked,url:linkedin},
+ golf:{title:'Fairway.exe',pic:pixel(8),render:()=>''}
 }
 const shortcuts=Object.keys(apps)
 projects.forEach((p,i)=>apps[p.id]={title:p.name,pic:pixel(i),render:()=>detail(p)})
@@ -133,6 +134,7 @@ let z=1,front='',hiddenGroup=[]
 function focusApp(id){
  const w=wins.get(id)
  if(!w||w.hidden)return
+ if(fairway.active&&id!=='golf')return
  if(front===id&&w.classList.contains('active'))return
  front=id;w.style.zIndex=++z
  for(let [k,item] of wins){
@@ -146,12 +148,14 @@ function backApp(){
  front='';if(items.length)focusApp(items[0].dataset.id)
 }
 function minimize(id){
+ if(id==='golf')fairway.pause()
  const w=wins.get(id)
  w.hidden=true;w.classList.remove('active');w.task.setAttribute('aria-pressed','false');w.task.classList.add('resting')
  if(front===id)backApp()
  syncMedia()
 }
 function closeApp(id){
+ if(id==='golf')fairway.destroy()
  const w=wins.get(id);w.task.remove();w.remove();wins.delete(id)
  hiddenGroup=hiddenGroup.filter(k=>k!==id)
  if(front===id)backApp()
@@ -165,7 +169,7 @@ function maximize(w){
  if(!full)position(w)
 }
 function position(w,coords){
- if(w.hidden||w.classList.contains('full'))return
+ if(w.dataset.id==='golf'||w.hidden||w.classList.contains('full'))return
  let width=desktop.clientWidth,height=desktop.clientHeight
  const [x,y]=coords||w.anchor||[.5,.48]
  w.anchor=[x,y]
@@ -176,6 +180,7 @@ function position(w,coords){
  w.style.top=top+'px'
 }
 function arrange(){
+ if(fairway.active)minimize('golf')
  let items=[...wins.values()].filter(w=>!w.hidden)
  items.forEach((w,i)=>{
  if(w.classList.contains('full'))maximize(w)
@@ -187,6 +192,7 @@ function arrange(){
 }
 function openApp(id){
  if(!apps[id])return
+ if(id!=='golf'&&fairway.active)minimize('golf')
  goTop();toggleMenu(false)
  const a=apps[id]
  let w=wins.get(id)
@@ -204,6 +210,7 @@ function openApp(id){
   t.innerHTML=a.pic+'<span>'+a.title+'</span>';taskbar.append(t);w.task=t
   const n=[...wins.values()].filter(win=>!win.hidden).length
   wins.set(id,w)
+  if(id==='golf')fairway.mount(w)
   position(w,mobile.matches?[.5,.42+n%3*.17]:[[.46,.44],[.73,.33],[.26,.65],[.75,.73],[.22,.16]][n%5])
   const handle=w.querySelector('.handle')
   handle.ondblclick=e=>{if(!e.target.closest('button'))maximize(w)}
@@ -213,10 +220,12 @@ function openApp(id){
   new ResizeObserver(()=>{if(!w.moving&&w.isConnected)position(w)}).observe(w)
  }else{w.hidden=false;w.task.classList.remove('resting');position(w)}
  focusApp(id);syncMedia()
+ if(id==='golf')fairway.resume()
 }
 function peek(){
  const visible=[...wins].filter(([,w])=>!w.hidden).map(([id])=>id).sort((a,b)=>wins.get(a).style.zIndex-wins.get(b).style.zIndex)
  if(window.scrollY>30){goTop();return}
+ if(fairway.active){minimize('golf');return}
  if(visible.length){hiddenGroup=visible;visible.forEach(minimize)}
  else{hiddenGroup.forEach(id=>{if(wins.has(id))openApp(id)});hiddenGroup=[]}
 }
@@ -375,7 +384,7 @@ function toggleDemos(){
  syncMedia()
 }
 const actions={
- start:()=>toggleMenu(),browse:()=>{$('#work').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})},
+ start:()=>toggleMenu(),browse:()=>{if(fairway.active)minimize('golf');$('#work').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})},
  top:goTop,light:()=>{nightOverride=!dark;updateDesktop()},
  reset:()=>{save(iconKey(),{});layoutIcons();goTop()},
  arrange:()=>{goTop();arrange()},peek,
@@ -426,6 +435,7 @@ document.addEventListener('keydown',e=>{
   if(!menu.hidden)toggleMenu(false)
   else if(front&&scrollY<20)minimize(front)
  }
+ if(e.key.length===1){keys=(keys+e.key.toLowerCase()).slice(-7);if(keys.endsWith('golf')||keys==='fairway')openApp('golf')}
  if(e.target.matches('.tile')&&['ArrowRight','ArrowLeft'].includes(e.key)){
   const tiles=$$('.tile'),index=tiles.indexOf(e.target)
   e.preventDefault();tiles[(index+(e.key==='ArrowRight'?1:-1)+tiles.length)%tiles.length].focus()
