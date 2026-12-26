@@ -51,6 +51,33 @@ body.on-course{overflow:hidden}
 .result{z-index:5;position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);padding:24px;text-align:center;width:min(350px,90%)}
 .result h2{font-size:2rem}.result p{margin:12px 0;font:.93rem Mono}.result div{display:flex;gap:9px;justify-content:center;margin:12px 0}
 .result span{background:var(--focus);border:1px solid;padding:4px 7px;font:.86rem Mono}
+@media(max-width:1060px){
+ .caddy{display:block;padding:8px 12px 12px}
+ .readout{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px;font-size:.76rem}
+ .readout strong{font:1.2rem Pixel;white-space:nowrap}
+ .swingbar{gap:10px;justify-content:center}
+ .swingbar label:nth-child(2){flex:1;min-width:0}.swingbar input{width:100%}
+ .swingbar .hit{min-width:0;padding:5px 11px;font-size:1.17rem}
+ .swingbar label{font-size:.78rem}.swingbar .turn{width:31px}
+ .bank-window .handle{padding:0 4px}.bank-window .handle svg{display:none}
+}
+@media(max-width:710px){
+ .game-ui{grid-template-rows:95px 1fr auto}
+ .golf .handle{left:7px;right:9px;top:7px;height:36px}
+ .golf .handle strong{margin-right:auto}
+ .scoreboard{margin:51px 9px 0 7px;justify-content:space-between;height:34px;gap:4px;padding:0 7px;font:.74rem Mono}
+ .scoreboard strong{font-size:.96rem}.scoreboard span{padding-left:5px}
+ .readout{font-size:.7rem}.readout span{text-align:right}
+}
+@media(max-width:380px){
+ .caddy{padding:7px 7px 10px}.swingbar{gap:7px}.swingbar label{font-size:.73rem}
+ .swingbar .hit{padding:5px 7px}.scoreboard{font-size:.69rem}.scoreboard strong{font-size:.85rem}
+}
+@media(max-height:500px){
+ .game-ui{grid-template-rows:50px 1fr auto}.golf .handle{top:5px;right:auto;height:34px}
+ .scoreboard{margin:5px 6px 0 auto;font-size:.7rem;height:34px}.scoreboard strong{font-size:.88rem}
+ .caddy{display:flex;padding:4px 10px}.readout{display:grid;font-size:.68rem;gap:0}.swingbar{flex:1}.result{padding:8px}.result h2{font-size:1.3rem}.result div,.result p{margin:4px 0}
+}
 
 .on-course #work{display:none}
 
@@ -73,3 +100,39 @@ body.on-course{overflow:hidden}
 .clubs .btn[aria-pressed=true]{background:var(--gold);color:var(--ink);box-shadow:none;translate:2px 2px}
 .readout{min-width:0}
 .readout span{min-height:1.3em}
+@media(min-width:1061px) and (max-width:1180px){.caddy{padding-inline:1.6vw}.clubs .btn{padding-inline:7px}.readout{font-size:.81rem}}
+@media(max-width:760px){
+ .clubs .btn{padding:0 6px;font-size:.78rem}
+ .bank-window .handle:after{display:none}
+ .bank-window .handle strong,.bumper b{font-size:clamp(.6rem,1.88vw,.85rem)}
+ .bank-window .handle,.bumper b{padding-inline:2px}
+}
+@media(max-width:600px) and (min-height:501px){
+ .swingbar{display:grid;grid-template-columns:1fr auto auto}
+ .clubs{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr)}
+ .clubs .btn{font-size:.83rem}
+ .swingbar .turn{width:40px}
+ .swingbar .hit{min-width:79px;height:42px}
+ .readout{min-height:32px}
+ .pin:before{left:auto;right:3px;transform:scaleX(-1)}
+ .bank-window .handle,.bumper b{height:28px}
+ .bank-art{flex-wrap:wrap}
+ .bank-art .pixel{width:29%;height:37%}
+}
+@media(max-height:500px){
+ .caddy{display:block}
+ .readout{display:flex;margin-bottom:3px}
+ .clubs .btn{padding-inline:5px;font-size:.76rem;height:31px}
+ .swingbar{gap:8px}
+ .swingbar .hit{height:34px}
+ .swingbar input{height:18px;margin:0}
+ .bank-window .handle strong,.bumper b{font-size:.72rem}
+ .bank-window .handle,.bumper b{height:100%}
+ .bank-art,.bumper span{display:none}
+ .golf .handle strong{font-size:1rem}
+ .result{top:50%}
+}
+@media(max-height:500px) and (max-width:550px){
+ .clubs{display:grid;grid-template-columns:repeat(2,1fr);gap:3px}.clubs .btn{height:24px;font-size:.68rem}
+ .scoreboard .par{display:none}.golf .handle strong{display:none}
+}
