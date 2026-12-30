@@ -99,6 +99,7 @@ $('#site').innerHTML=`<main><section id="desktop" aria-label="Dylan Ma's desktop
  <hr><button data-action="browse">All projects</button><button data-action="arrange">Arrange windows</button><button data-action="reset">Reset icon positions</button></nav>
  <div id="bar"><button id="start" aria-label="Start" aria-controls="startMenu" aria-expanded="false" data-action="start">${pixel(9)}<span>Start</span></button>
  <nav id="tasks" aria-label="Open windows"></nav>
+ <button class="system sound" data-action="sound" title="Ambient sound" aria-label="Ambient sound"></button>
  <button class="sky" data-action="light" aria-label="Night wallpaper"></button>
  <div class="clock"><span>Providence, RI</span><time></time></div>
  <button class="peek" data-action="peek" title="Show desktop" aria-label="Show desktop"></button></div>`
@@ -110,6 +111,8 @@ function providence(now){
  const month=parts.month
  return {scene:month<=2||month===12?'snow':month<=8?'green':'gates',night:parts.hour>=19||parts.hour<7}
 }
+let level=Number(read('ambienceLevel',40))
+if(!(level>=1&&level<=100))level=40
 let scene,dark,nightOverride
 function updateDesktop(now=new Date()){
  const here=providence(now)
@@ -123,6 +126,13 @@ function updateDesktop(now=new Date()){
  b.setAttribute('aria-pressed',dark)
  document.documentElement.style.setProperty('--wall','url('+scene+'.png)')
  document.body.dataset.scene=scene
+ ambience.update();paintSound()
+}
+function paintSound(){
+ const b=$('.sound'),audible=ambience.enabled
+ b.setAttribute('aria-pressed',audible)
+ b.title=(audible?'Mute':'Play')+' ambient sound · '+ambience.label
+ b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 9h5l5-5v16l-5-5H2Z" fill="${audible?'#7db8ef':'none'}"/>${audible?'<path d="M15 8q4 4 0 8M18 5q7 7 0 14"/>':'<path d="M16 9l6 6m0-6-6 6"/>'}</svg>`
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()})
 tick()
@@ -384,10 +394,10 @@ function toggleDemos(){
  syncMedia()
 }
 const actions={
+ sound:()=>ambience.toggle(),
  start:()=>toggleMenu(),browse:()=>{if(fairway.active)minimize('golf');$('#work').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})},
  top:goTop,light:()=>{nightOverride=!dark;updateDesktop()},
- reset:()=>{save(iconKey(),{});layoutIcons();goTop()},
- arrange:()=>{goTop();arrange()},peek,
+ reset:()=>{save(iconKey(),{});layoutIcons();goTop()},arrange:()=>{goTop();arrange()},peek,
  pause:toggleDemos,
  copy:async b=>{try{await navigator.clipboard.writeText(email);b.textContent='Copied'}catch{const range=document.createRange();range.selectNodeContents($('.letter p'));getSelection().removeAllRanges();getSelection().addRange(range);b.textContent='Email selected'}}
 }
