@@ -1,14 +1,15 @@
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const resume = 'Dylan_Ma_Resume.pdf', linkedin = 'https://www.linkedin.com/in/dylan-ma-30100a295/', email = 'dylan_ma@brown.edu';
 const projects = [
-    { id: 'simplefish', name: 'SimpleFish', type: 'Chess engine', tech: 'Java · React · TypeScript · Supabase', url: 'https://simplefishchess.vercel.app/', more: 'Designed a custom 2800 ELO chess engine in Java and compiled it to WebAssembly so it can analyze a game right in the browser. It searches ahead with alpha-beta pruning, efficiently updatable neural networks, and iterative deepening, then explains the ideas behind candidate moves in plain English.', color: '#aecd87' },
-    { id: 'geoai', name: 'GeoAI', type: 'Computer vision', tech: 'Python · PyTorch · OpenVINO', more: 'Developed a computer vision image geolocation system using deep neural networks and multi-view ensemble learning, based on nearly 5 million images. GeoAI looks for objects, lettering and landscape clues, then maps its guesses onto a globe. The model reached a median error of 41.71 km in street-view evaluation.', color: '#9eafff' },
-    { id: 'nolimit', name: 'NoLimit', type: 'Poker trainer', tech: 'Docker · Spring Boot · Spring Security', url: 'https://nolimitpoker.vercel.app/', more: 'I built NoLimit to make learning GTO easy. The game theory solver is my own, based on Monte Carlo equity simulation, Counterfactual Regret Minimization, and expected value calculations. I used Docker for containerization, Spring Boot for the backend, and Spring Security for authentication.', color: '#ff8e78' },
+    { id: 'simplefish', name: 'SimpleFish', type: 'Chess engine', tech: 'Java · React · TypeScript · Supabase', url: 'https://simplefishchess.vercel.app/', repo: 'https://github.com/dylanma13/simplefish', more: 'Designed a custom 2800 ELO chess engine in Java and compiled it to WebAssembly so it can analyze a game right in the browser. It searches ahead with alpha-beta pruning, efficiently updatable neural networks, and iterative deepening, then explains the ideas behind candidate moves in plain English.', color: '#aecd87' },
+    { id: 'geoai', name: 'GeoAI', type: 'Computer vision', tech: 'Python · PyTorch · OpenVINO', repo: 'https://github.com/dylanma13/geoai', more: 'Developed a computer vision image geolocation system using deep neural networks and multi-view ensemble learning, based on nearly 5 million images. GeoAI looks for objects, lettering and landscape clues, then maps its guesses onto a globe. The model reached a median error of 41.71 km in street-view evaluation.', color: '#9eafff' },
+    { id: 'nolimit', name: 'NoLimit', type: 'Poker trainer', tech: 'Docker · Spring Boot · Spring Security', url: 'https://nolimitpoker.vercel.app/', repo: 'https://github.com/dylanma13/pokergto', more: 'I built NoLimit to make learning GTO easy. The game theory solver is my own, based on Monte Carlo equity simulation, Counterfactual Regret Minimization, and expected value calculations. I used Docker for containerization, Spring Boot for the backend, and Spring Security for authentication.', color: '#ff8e78' },
     { id: 'othello', name: 'Othello', type: 'CS15 final project', tech: 'Java · JavaFX · Minimax', more: 'Using Java and JavaFX, I developed a version of the board game Othello. I added human vs human, human vs computer, and computer vs computer modes, using minimax algorithms and recursion to simulate AI.', color: '#79d7ab' },
     { id: 'neurofy', name: 'Neurofy', type: 'Machine learning research', tech: 'Python · TensorFlow · NLTK · Librosa · React', more: 'I developed a multimodal deep learning system for neurodegenerative disease detection based on linguistic and acoustic features. I integrated my research into a React-based web application and worked with local organizations to provide AI-powered support for 400+ patients.', color: '#a5ccde' }
 ];
 const icons = {
     mail: '<rect x="2.5" y="4.5" width="19" height="15" rx="2"/><path d="m3 6 9 7 9-7"/>',
+    code: '<path d="m7 6-5 6 5 6m10-12 5 6-5 6M14 3l-4 18"/>',
     doc: '<path d="M6 2h8l5 5v15H5V2z M14 2v6h5 M9 12h6 M9 16h6"/>',
     pause: '<path stroke-width="3.4" d="M8 5v14M16 5v14"/>',
     play: '<path fill="currentColor" d="M6 4v16l13-8z"/>',
@@ -21,7 +22,7 @@ const icons = {
     in: '<path fill="currentColor" stroke="none" d="M4 2Q2 2 2 4v16q0 2 2 2h16q2 0 2-2V4q0-2-2-2ZM5 9h3v10H5Zm1.5-4a1.7 1.7 0 1 1 0 3.4 1.7 1.7 0 1 1 0-3.4zM10 9h2.9v1.4c1.4-2.4 6.1-2.5 6.1 2.4V19h-3v-5.2c0-2.8-3-2.6-3 .1V19h-3Z" fill-rule="evenodd"/>'
 };
 const icon = k => `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${icons[k]}</svg>`;
-const out = (url, label, cls = '') => `<a class="${cls}" aria-label="${url === linkedin ? 'LinkedIn' : url === resume ? 'Résumé' : label}" href="${url}" target="_blank" rel="noopener">${label}</a>`;
+const out = (url, label, cls = '', accessibleName = url === linkedin ? 'LinkedIn' : url === resume ? 'Résumé' : label) => `<a class="${cls}" aria-label="${accessibleName}" href="${url}" target="_blank" rel="noopener">${label}</a>`;
 const contacts = () => `${out(resume, icon('doc') + 'Résumé', 'resume')}${out(linkedin, icon('in') + '<span>LinkedIn</span>', 'social')}<a class="social" aria-label="Email" href="mailto:${email}">${icon('mail')}<span>Email</span></a>`;
 let paused = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const toolbar = () => `<button data-action="pause" class="pause">${pauseText()}</button>`;
@@ -37,7 +38,11 @@ function media(p, controls = false) {
    <source src="${p.id}.mp4" type="video/mp4"><source src="${p.id}.webm" type="video/webm">
   </video>`;
 }
-const openLink = p => p.url ? out(p.url, 'Try ' + p.name, 'go') : '';
+function projectLinks(p) {
+    const demo = p.url ? out(p.url, 'Try ' + p.name, 'go') : '';
+    const repo = p.repo ? out(p.repo, icon('code') + 'GitHub', 'btn', p.name + ' on GitHub') : '';
+    return demo + repo;
+}
 const about = () => `<div class="profile"><img class="hill" alt="Blue ink sketch of College Hill" src="hill.png"><h2 >About me</h2><p>I’m Dylan, a first-year at Brown studying applied math and computer science. I’m interested in what a model can explain about its decisions, especially when I disagree with its next chess move.</p><p>Off the board, I play <button class="inline" data-open="golf">competitive golf ${icon('flag')}</button>.</p><div class="links">${contacts()}</div></div>`;
 function projectFolder() {
     return `<div class="folder"><h1>Dylan Ma</h1><p>Applied Math &amp; Computer Science at Brown</p>
@@ -69,10 +74,11 @@ catch { } };
 const linked = '<svg class="pixel" viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true"><path d="M3 2h18v20H3z" fill="#2374bc" stroke="#17192a" stroke-width="1.5"/><path fill="#fff" d="M6 6h3v3H6zm0 5h3v8H6zm5 0h3v1l1-1h3v2h1v6h-3v-5h-2v5h-3z"/></svg>';
 const sun = '<svg viewBox="0 0 24 24" class="pixel" fill="#ffbb42" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="5.6"/><path d="M12 0v4m0 16v4M0 12h4m16 0h4M3 3l3 3m12 0 3-3M3 21l3-3m12 0 3 3"/></svg>';
 function detail(p) {
+    const links = projectLinks(p);
     return `<div class="detail">
   <header><h2>${p.name}</h2><small>${p.type}</small></header>
   <div class="player" data-media="${p.id}">${media(p, true)}</div>
-  <div class="description"><p>${p.more}</p><div class="meta"><small>${p.tech}</small>${openLink(p)}</div></div>
+  <div class="description"><p>${p.more}</p><div class="meta"><small>${p.tech}</small>${links ? `<div class="actions">${links}</div>` : ''}</div></div>
  </div>`;
 }
 const apps = {
@@ -95,7 +101,7 @@ function gallery() {
  ${projects.map((p, i) => `<article id="${p.id}" tabindex="-1" aria-label="${p.name}">
   <button class="cover" data-detail="${i}" data-media="${p.id}" aria-label="View ${p.name} details">${media(p)}<span class="hover">View project</span></button>
   <div><small>${p.type}</small><h3>${p.name}</h3><p>${p.more}</p>
-  <div class="actions"><button class="btn" data-detail="${i}">${i === 4 ? 'Research board' : 'Details'}</button>${openLink(p)}</div></div>
+  <div class="actions"><button class="btn" data-detail="${i}">${i === 4 ? 'Research board' : 'Details'}</button>${projectLinks(p)}</div></div>
  </article>`).join('')}
  <footer><div class="contact-name"><strong>Dylan Ma</strong></div><div class="links">${contacts()}</div><button class="btn" data-action="top">Back to desktop</button></footer></div></section>`;
 }

@@ -444,6 +444,7 @@ video,.board,.demo-fallback {
 }
 
 .actions {
+  flex-wrap: wrap;
   white-space: nowrap;
 }
 
@@ -815,9 +816,8 @@ video,.board,.demo-fallback {
   }
   .actions {
     gap: 9px;
-    flex-wrap: wrap;
   }
-  .actions button,.actions .go {
+  .actions .btn,.actions .go {
     padding: 7px 9px;
     font-size: .86rem;
   }
@@ -967,9 +967,6 @@ video,.board,.demo-fallback {
   .archive footer .btn {
     font-size: .78rem;
     padding: 6px 8px;
-  }
-  .archive .actions {
-    flex-wrap: wrap;
   }
 }
 
